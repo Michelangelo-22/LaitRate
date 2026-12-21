@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEAUTY SMASH</title>
+<style>
+@font-face{font-family:"GTA Chalet";src:url("fonts/chalet-comprime.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"GTA Persian";src:url("fonts/vazirmatn.ttf") format("truetype");font-weight:100 500;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200D}
+:root{--red:#ec4899;--purple:#7c3aed;--orange:#f97316;--grad:linear-gradient(135deg,#7c3aed 0%,#ec4899 50%,#f97316 100%);--winbg:#fce7f3;--txt:#222;--mut:#666;--line:#ccc}
+html[data-theme=classic]{--red:#800020;--grad:linear-gradient(#3b5998,#3b5998);--winbg:#f6e9ee}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:var(--txt);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grad);-webkit-mask:url("images/bg-random.png") center/cover no-repeat;mask:url("images/bg-random.png") center/cover no-repeat;pointer-events:none}
+html[data-bg=plain] body::before{display:none}
+html[data-font=gta] body,html[data-font=gta] body *{font-family:"GTA Chalet","GTA Persian",Arial,Helvetica,sans-serif}
+html[data-font=gta] body{font-size:19px;letter-spacing:.3px;font-weight:400;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html[data-font=gta] .tag{font-weight:400}
+html[data-font=gta] nav button.on{font-weight:600}
+html[data-font=gta] .row .rk,html[data-font=gta] .row .av{font-weight:600}
+html[data-font=gta] .logo{font-size:36px}html[data-font=gta] .logo small{font-size:16px}
+html[data-font=gta] nav button{font-size:19px}
+html[data-font=gta] .tag{font-size:24px}html[data-font=gta] h1{font-size:32px}
+html[data-font=gta] .sub{font-size:19px}
+html[data-font=gta] .vs{font-size:17px}
+html[data-font=gta] .pick .nm{font-size:21px}html[data-font=gta] .pick .ph{font-size:60px}
+html[data-font=gta] .stats{font-size:17px}
+html[data-font=gta] .btn{font-size:18px}html[data-font=gta] .btn.sm{font-size:15px}
+html[data-font=gta] .row .n{font-size:22px}html[data-font=gta] .row .n .mm{font-size:13px}
+html[data-font=gta] .row .c{font-size:19px}html[data-font=gta] .row .c span{font-size:12px}
+html[data-font=gta] .tabs button{font-size:19px}
+html[data-font=gta] .auth{font-size:18px}html[data-font=gta] .auth input{font-size:21px}html[data-font=gta] .auth .btn{font-size:20px}
+html[data-font=gta] .err{font-size:17px}
+html[data-font=gta] .tbl{font-size:17px}html[data-font=gta] .in{font-size:17px}
+html[data-font=gta] .about{font-size:19px}html[data-font=gta] dialog p{font-size:18px}
+header{background:var(--grad);color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.logo{font:bold 26px Georgia,serif}.logo small{font:normal 12px Georgia,serif;color:#fff;margin-left:6px}
+nav{display:flex;gap:14px}
+#menuBtn{display:none;background:none;border:0;color:#fff;font:24px Arial;cursor:pointer;padding:4px 8px;line-height:1}
+#menuBackdrop{display:none}
+nav button{background:none;border:0;color:#fff;font:14px Arial;cursor:pointer;text-decoration:none;padding:4px}
+nav button:hover{text-decoration:underline}
+nav button.locked{opacity:.5}
+nav button.on{color:#fff;font-weight:bold}
+main{max-width:760px;margin:0 auto;padding:18px 14px 50px}
+.page{display:none}.page.on{display:block}
+.tag{text-align:center;font:bold 17px Georgia,serif;color:var(--txt);margin-bottom:14px}
+h1{text-align:center;font:bold 22px Georgia,serif;margin:6px 0}
+.sub{text-align:center;color:var(--mut);margin:4px 0 16px;font-size:14px}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative}
+.vs{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#fff;border:1px solid var(--line);padding:3px 7px;font-size:12px;color:var(--mut);z-index:2;pointer-events:none}
+.pick{all:unset;position:relative;cursor:pointer;display:block;border:1px solid var(--line);background:#fafafa;padding:6px;text-align:center}
+.pick:hover{border-color:var(--red);background:#fff}
+.pick:focus-visible{outline:2px solid var(--red)}
+.pick .ph{aspect-ratio:3/4;width:100%;background:#e5e5e5;display:grid;place-items:center;font:bold 48px Arial;color:#aaa;overflow:hidden}
+.pick img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.pick .nm{padding:8px 0 2px;font-size:14px}
+.pick.win{border:2px solid var(--red);background:var(--winbg)}
+.pick.lose{opacity:.4}
+.champ{max-width:260px;margin:0 auto;cursor:default}
+.stats{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:20px;font-size:13px;color:var(--mut)}
+.stat span{margin-right:4px}.stat b{color:var(--txt)}
+.bar{display:flex;justify-content:center;margin-top:16px}
+.btn{background:#eee;border:1px solid #999;padding:5px 12px;font:13px Arial;cursor:pointer}
+.btn:hover{background:#ddd}.btn.danger{background:var(--grad);color:#fff;border-color:transparent}
+.lb{position:relative}
+.row{position:absolute;left:0;right:0;height:64px;display:grid;grid-template-columns:32px 44px 1fr auto auto auto;gap:10px;align-items:center;padding:4px 8px;border-bottom:1px solid var(--line);background:#fff;transition:transform .5s}
+.row .rk{font-weight:bold;text-align:center}
+.row .av{width:44px;height:54px;background:#e5e5e5;display:grid;place-items:center;overflow:hidden;font-weight:bold;color:#aaa}
+.row .av img{width:100%;height:100%;object-fit:cover;object-position:top}
+.row .c{text-align:right;min-width:56px;font-size:14px}.row .c b{display:block}.row .c span{font-size:10px;color:var(--mut);text-transform:uppercase}
+.about{font-size:14px;line-height:1.6;color:#333}.about h1{margin-bottom:12px}
+dialog{border:1px solid #888;padding:18px;max-width:340px}
+dialog::backdrop{background:#0006}dialog p{margin-bottom:14px;font-size:14px}dialog .acts{display:flex;gap:8px;justify-content:flex-end}
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body.menu-open{overflow:hidden}
+img{max-width:100%}
+.row .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.row .n .mm{display:none;font-size:11px;color:var(--mut);font-weight:normal;margin-top:2px}
+.pick{touch-action:manipulation}
+@media(hover:none){.pick:hover{border-color:var(--line);background:#fafafa}}
+@media(max-width:600px){
+ header{padding:8px 12px;flex-direction:row;align-items:center;gap:4px;flex-wrap:wrap}
+ .logo{font-size:22px}.logo small{font-size:11px}
+ #menuBtn{display:block;font-size:22px;margin-left:auto}
+ #menuBackdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:999}
+ #menuBackdrop.open{opacity:1;pointer-events:auto}
+ nav{position:fixed;top:0;right:0;height:100vh;width:260px;max-width:80vw;display:flex;flex-direction:column;gap:10px;padding:60px 18px 18px;background:var(--grad);transform:translateX(100%);transition:transform .25s ease;z-index:1000;box-shadow:-4px 0 18px rgba(0,0,0,.35);overflow-y:auto;pointer-events:none}
+ nav.open{transform:translateX(0);pointer-events:auto}
+ nav button{padding:12px 0;margin-right:0;font-size:16px;min-height:44px;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;cursor:pointer}
+ nav button:hover{text-decoration:underline}
+ nav button.on{font-weight:bold}
+ nav button.locked{opacity:.6}
+ main{padding:12px 8px 40px}
+ .tag{font-size:25px;margin-bottom:8px}
+ html[data-font=gta] .tag{font-size:17px}
+ h1{font-size:19px}
+ .arena{gap:8px}
+ .pick{padding:4px}.pick .nm{font-size:13px;padding:6px 0 2px}
+ .pick .ph{font-size:36px}
+ .vs{font-size:11px;padding:2px 5px}
+ .stats{font-size:12px;gap:4px 12px}
+ .row{grid-template-columns:26px 40px minmax(0,1fr) auto;gap:8px;padding:4px 4px}
+ .row .c.hide{display:none}.row .n .mm{display:block}
+ .btn{padding:10px 16px;font-size:14px}
+ .auth{max-width:300px;padding:16px}
+ .tabs{flex-wrap:wrap;justify-content:center}
+ .bar{flex-wrap:wrap}
+ .tw{-webkit-overflow-scrolling:touch}
+ dialog{width:calc(100% - 32px)}
+}
+@media(max-width:340px){.pick .nm{font-size:12px}.row .av{width:36px;height:46px}}
+nav{flex-wrap:wrap}
+#userBtn{margin-left:auto}
+.tabs{display:flex;gap:0;justify-content:center;margin-bottom:14px}
+.tabs button{background:#eee;border:1px solid #999;padding:7px 18px;font:14px Arial;cursor:pointer}
+.tabs button.on{background:var(--grad);color:#fff;border-color:transparent}
+.auth{max-width:340px;margin:0 auto;display:flex;flex-direction:column;gap:10px;font-size:14px;padding:18px;background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.1)}
+.auth label{display:flex;flex-direction:column;gap:4px;color:var(--mut)}
+.auth input{padding:9px 10px;border:1px solid #999;font:16px Arial;border-radius:6px}
+.auth input:focus{outline:2px solid var(--red);border-color:var(--red)}
+.auth .btn{padding:9px 14px;font-size:16px;border-radius:6px}
+.err{color:#b00020;font-size:13px;text-align:center;min-height:16px}
+.tw{overflow-x:auto;margin-bottom:12px}
+.tbl{border-collapse:collapse;width:100%;font-size:13px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:5px 7px;text-align:left;white-space:nowrap}
+.tbl th{background:#f2f2f2}
+.btn.sm{padding:3px 8px;font-size:12px}
+.in{width:100%;min-width:120px;padding:5px;border:1px solid #999;font:13px Arial}
+@media(max-width:600px){#userBtn{margin-left:0}}
+html[data-mode=dark]{color-scheme:dark;--txt:#e6e7ee;--mut:#9a9cab;--line:#3a3c4e;--winbg:#2f3042}
+html[data-mode=dark] body{background:#21222d}
+html[data-mode=dark] nav button{color:#fff}
+html[data-mode=dark] .auth{background:#21222d;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+html[data-mode=dark] .auth input{background:#2a2b3a;color:#e6e7ee;border-color:#4a4c60}
+html[data-mode=dark] .row{background:#21222d}
+html[data-mode=dark] .vs{background:#21222d}
+html[data-mode=dark] .pick{background:#21222d}
+html[data-mode=dark] .pick:hover{background:#282a38;border-color:var(--line)}
+html[data-mode=dark] .pick .ph,html[data-mode=dark] .row .av{background:#2a2b3a;color:#6a6c80}
+html[data-mode=dark] .btn,html[data-mode=dark] .tabs button{background:#2a2b3a;color:#e6e7ee;border-color:#4a4c60}
+html[data-mode=dark] .btn:hover{background:#343648}
+html[data-mode=dark] .tbl th{background:#2a2b3a}
+html[data-mode=dark] .in{background:#2a2b3a;color:#e6e7ee;border-color:#4a4c60}
+html[data-mode=dark] dialog{background:#21222d;color:#e6e7ee;border-color:#4a4c60}
+html[data-mode=dark] .about{color:#c9cbd6}
+html[data-mode=dark] .err{color:#ff7b8a}
+html[data-theme=gta][data-mode=dark] .tabs button.on{box-shadow:0 0 12px 2px rgba(255,105,180,.7)}
+#auth .tabs{gap:8px}
+#auth .tabs button{border-radius:9px;flex:1;max-width:140px}
+@media(max-width:768px){
+ .row{grid-template-columns:30px 42px minmax(0,1fr) auto;gap:8px}
+ .row .c.hide{display:none}
+ .row .n .mm{display:block}
+ header{padding:8px 12px}
+ main{padding:12px 10px 40px}
+ .auth{width:100%;max-width:340px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">LEIT RATE <small>by Sia-9R</small></div>
+ <button id="menuBtn" aria-label="Menu" aria-expanded="false" type="button">☰</button>
+ <nav aria-label="Main">
+  <button data-p="home">Home</button><button data-p="leaderboard">Leaderboard</button><button data-p="about">About</button>
+  <button data-p="admin" id="adminNav" style="display:none">Admin</button>
+  <button id="userBtn">Log in</button>
+ </nav>
+</header>
+<div id="menuBackdrop"></div>
+<main>
+ <section id="auth" class="page">
+  <h1>Account</h1><p class="sub">Create an account to start voting.</p>
+  <div class="tabs"><button id="tabIn" class="on" type="button">Log in</button><button id="tabUp" type="button">Sign up</button></div>
+  <form id="authForm" class="auth">
+   <label>Username<input id="fUser" required minlength="3" maxlength="20" autocomplete="username"></label>
+   <label id="rowPhone" style="display:none">Phone (required, 11 digits)<input id="fPhone" type="tel" inputmode="numeric" pattern="[0-9]{11}" minlength="11" maxlength="11" autocomplete="tel" required></label>
+   <label>Password<input id="fPass" type="password" required minlength="8" maxlength="200" autocomplete="current-password"></label>
+   <p id="authErr" class="err" role="alert"></p>
+   <button class="btn danger" type="submit" id="authBtn">Log in</button>
+  </form>
+ </section>
+ <section id="home" class="page">
+  <p class="tag" dir="rtl" lang="fa">«قضاوت کار خداست ما کارمون توهینه»</p>
+  <h1>Who's Hotter?</h1>
+  <div class="arena" id="arena"><div class="vs">VS</div></div>
+  <div id="done" class="done" style="display:none"></div>
+  <p id="msg" class="err" role="alert"></p>
+  <div class="stats" id="stats"></div>
+ </section>
+ <section id="leaderboard" class="page">
+  <h1>Leaderboard</h1><p class="sub">Ranked by Elo rating.</p>
+  <div class="lb" id="lb"></div>
+ </section>
+ <section id="admin" class="page">
+  <h1>Admin</h1><p class="sub">Full access to users, votes, celebrities and statistics.</p>
+  <div class="tabs"><button data-a="users" class="on" type="button">Users</button><button data-a="votes" type="button">Votes</button><button data-a="celebs" type="button">Celebrities</button><button data-a="theme" type="button">Theme</button><button data-a="danger" type="button">Reset</button></div>
+  <div id="adminBody"></div>
+  <p id="adminMsg" class="err" role="alert"></p>
+ </section>
+ <section id="about" class="page">
+  <div class="about"><h1>About</h1>
+   <p>Beauty Smash is a simple head-to-head voting game. Two celebrities appear, you pick one, and an Elo rating system (start 0, K = 32) updates both scores. The one you did not pick is out for your round; keep going until one is left to unlock the results.</p>
+   <p style="margin-top:12px">Portraits are loaded from Wikipedia unless an image is set in the database.</p></div>
+ </section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const imgKey="beautysmash.img.v1";let imgs={};try{imgs=JSON.parse(localStorage.getItem(imgKey))||{}}catch(e){}
+let user=null,celebs=[],pool=[],unlocked=false,totals={mine:0};
+let pair=null,recent=[],locked=false,stay=null,lastKept=null,mode="in";
+
+/* ---------- API ---------- */
+window.csrfToken=null;
+async function api(action,body){
+ const h=body?{"Content-Type":"application/json"}:{};
+ if(body&&window.csrfToken)h["X-CSRF-Token"]=window.csrfToken;
+ const r=await fetch("api.php?action="+action,{method:body?"POST":"GET",credentials:"same-origin",
+  headers:h,body:body?JSON.stringify(body):undefined});
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok){const err=new Error(j.error||"Request failed");err.status=r.status;throw err}
+ return j;
+}
+function apply(d){
+ user=d.user;celebs=d.celebs;pool=d.pool;unlocked=!!d.unlocked;totals=d.totals;
+ celebs.forEach(c=>{if(c.img)imgs[c.id]=c.img});
+}
+/* ---------- Helpers ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+/* ---------- Images ---------- */
+function imgHTML(c){
+ const init=esc(c.name.split(" ").map(w=>w[0]).slice(0,2).join(""));
+ return imgs[c.id]?`<img src="${esc(imgs[c.id])}" alt="${esc(c.name)}" data-i="${init}" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=this.dataset.i">`:init;
+}
+async function loadImages(){
+ await Promise.all(celebs.map(async c=>{
+  if(imgs[c.id]||!c.wiki)return;
+  try{const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+c.wiki);const j=await r.json();
+   const src=(j.thumbnail&&j.thumbnail.source||"").replace(/\/\d+px-/,"/800px-")||(j.originalimage&&j.originalimage.source);
+   if(src)imgs[c.id]=src}catch(e){}
+ }));
+ try{localStorage.setItem(imgKey,JSON.stringify(imgs))}catch(e){}
+ renderArena(true);renderLB();
+}
+/* ---------- Matchups (only celebrities still in this user's round) ---------- */
+function nextPair(){
+ if(stay&&pool.includes(stay.id)&&pool.length>=2){
+  const w=celebs.find(c=>c.id===stay.id);
+  const others=celebs.filter(c=>pool.includes(c.id)&&c.id!==w.id);
+  const o=others[Math.random()*others.length|0];
+  pair=stay.idx===0?[w,o]:[o,w];lastKept=w.id;stay=null;return;
+ }
+ lastKept=null;stay=null;
+ const pl=celebs.filter(c=>pool.includes(c.id));
+ let a,b,k,tries=0;
+ do{a=pl[Math.random()*pl.length|0];b=pl[Math.random()*pl.length|0];
+  k=[a.id,b.id].sort().join("-");tries++}
+ while((a.id===b.id||recent.includes(k))&&tries<200);
+ recent.push(k);if(recent.length>8)recent.shift();
+ pair=[a,b];
+}
+function renderArena(keep){
+ if(!user)return;
+ if(pool.length>=2&&(!keep||!pair))nextPair();
+ const arena=$("#arena"),done=$("#done");
+ if(pool.length<2){
+  arena.style.display="none";done.style.display="block";
+  const c=celebs.find(x=>x.id===pool[0]);
+  done.innerHTML=`<p class="sub">Your favorite is...</p><div class="pick win champ"><div class="ph">${imgHTML(c)}</div><div class="nm">${esc(c.name)}</div></div><p class="sub" style="margin-top:14px">You have voted on everyone. Results are unlocked.</p><div class="bar"><button class="btn danger" id="toLb">View leaderboard</button></div>`;
+  $("#toLb").onclick=()=>go("leaderboard");
+  renderStats();return;
+ }
+ arena.style.display="";done.style.display="none";
+ arena.querySelectorAll(".pick").forEach(e=>e.remove());
+ pair.forEach((c,i)=>{
+  const b=document.createElement("button");b.className="pick";b.dataset.id=c.id;b.style.animationDelay=i*60+"ms";
+  b.setAttribute("aria-label","Choose "+c.name);
+  if(c.id===lastKept)b.style.animation="none";
+  b.innerHTML=`<div class="ph">${imgHTML(c)}</div><div class="nm">${esc(c.name)}</div>`;
+  b.onclick=()=>vote(c.id);
+  arena.appendChild(b);
+ });
+ renderStats();
+}
+async function vote(winId){
+ if(locked)return;locked=true;$("#msg").textContent="";
+ const idx=pair.findIndex(c=>c.id===winId),loseId=pair.find(c=>c.id!==winId).id;
+ document.querySelectorAll(".pick").forEach(p=>p.classList.add(+p.dataset.id===winId?"win":"lose"));
+ try{
+  const [d]=await Promise.all([api("vote",{winner:winId,loser:loseId}),new Promise(r=>setTimeout(r,500))]);
+  apply(d);stay={id:winId,idx};
+  renderLB();locked=false;renderArena();
+ }catch(e){
+  locked=false;
+  if(e.status===401){sessionEnded();return}
+  $("#msg").textContent=e.message;pair=null;renderArena();
+ }
+}
+/* ---------- Stats ---------- */
+function renderStats(){
+ if(!unlocked){
+  const n=celebs.length-pool.length;
+  $("#stats").innerHTML=`<div class="stat"><span>Progress:</span><b>${n} / ${celebs.length-1}</b></div><div class="stat"><span>Results unlock when you finish.</span></div>`;return;
+ }
+ const top=[...celebs].sort((a,b)=>b.wins-a.wins)[0];
+ const most=top&&top.wins?esc(top.name):"—";
+ $("#stats").innerHTML=[["Total votes:",totals.total],["Celebrities:",celebs.length],["Most selected:",most],["Your votes:",totals.mine]]
+  .map(([l,v])=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`).join("");
+}
+/* ---------- Leaderboard ---------- */
+const RH=64;
+function updateLock(){$("nav [data-p=leaderboard]").classList.toggle("locked",!unlocked)}
+function renderLB(){
+ const lb=$("#lb");updateLock();
+ if(!user)return;
+ if(!unlocked){lb.style.height="auto";lb.innerHTML='<p class="sub">Results are locked. Keep voting until only one celebrity is left to unlock the leaderboard.</p>';return}
+ const lk=lb.querySelector(".sub");if(lk)lk.remove();
+ const sorted=[...celebs].sort((a,b)=>b.rating-a.rating);
+ lb.style.height=sorted.length*RH+"px";
+ sorted.forEach((c,i)=>{
+  let row=lb.querySelector(`[data-id="${c.id}"]`);
+  if(!row){row=document.createElement("div");row.className="row";row.dataset.id=c.id;lb.appendChild(row)}
+  row.innerHTML=`<div class="rk">${i+1}</div><div class="av">${imgHTML(c)}</div><div class="n">${esc(c.name)}<span class="mm">${c.votes} votes \u00b7 ${c.wins} wins</span></div>
+   <div class="c"><b>${Math.round(c.rating)}</b><span>Points</span></div>
+   <div class="c hide"><b>${c.votes}</b><span>Votes</span></div><div class="c hide"><b>${c.wins}</b><span>Wins</span></div>`;
+  row.style.transform=`translateY(${i*RH}px)`;
+ });
+}
+/* ---------- Auth ---------- */
+function setMode(m){
+ mode=m;$("#tabIn").classList.toggle("on",m==="in");$("#tabUp").classList.toggle("on",m==="up");
+ const up=m==="up";
+ $("#rowPhone").style.display=up?"":"none";
+ $("#fPhone").required=up;
+ $("#authBtn").textContent=up?"Create account":"Log in";
+ $("#fPass").autocomplete=up?"new-password":"current-password";$("#authErr").textContent="";
+}
+$("#tabIn").onclick=()=>setMode("in");$("#tabUp").onclick=()=>setMode("up");
+$("#fPhone").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,11)});
+$("#authForm").onsubmit=async e=>{
+ e.preventDefault();$("#authErr").textContent="";
+ const body={username:$("#fUser").value.trim(),password:$("#fPass").value};
+ if(mode==="up")body.phone=$("#fPhone").value.trim();
+ try{apply(await api(mode==="up"?"register":"login",body));$("#fPass").value="";afterAuth()}
+ catch(err){$("#authErr").textContent=err.message;if(mode==="in"&&/password/i.test(err.message)){$("#fPass").value="";$("#fPass").focus()}}
+};
+function afterAuth(){
+ recent=[];pair=null;stay=null;lastKept=null;$("#lb").innerHTML="";
+ updateNav();renderArena();renderLB();loadImages();go("home");
+}
+function sessionEnded(){user=null;celebs=[];pool=[];unlocked=false;updateNav();go("auth")}
+function updateNav(){$("#userBtn").textContent=user?"Log out ("+user.username+")":"Log in";$("#adminNav").style.display=user&&user.is_admin?"":"none";updateLock()}
+$("#userBtn").onclick=async()=>{
+ if(!user){go("auth");return}
+ try{await api("logout",{})}catch(e){}
+ sessionEnded();
+};
+/* ---------- Admin ---------- */
+let atab="users",siteSettings={theme:"gta",bg:"pattern",font:"default",mode:"light"};
+function applyTheme(s){
+ siteSettings={theme:s.theme||"gta",bg:s.bg||"pattern",font:s.font||"default",mode:s.mode||"light"};
+ document.documentElement.dataset.theme=siteSettings.theme;
+ document.documentElement.dataset.bg=siteSettings.bg;
+ document.documentElement.dataset.font=siteSettings.font;
+ document.documentElement.dataset.mode=siteSettings.mode;
+}
+async function refreshState(){
+ apply(await api("state"));pair=null;stay=null;recent=[];
+ renderArena();renderLB();renderStats();loadImages();
+}
+async function renderAdmin(){
+ if(!user||!user.is_admin)return;
+ document.querySelectorAll("#admin .tabs button").forEach(b=>b.classList.toggle("on",b.dataset.a===atab));
+ const body=$("#adminBody");$("#adminMsg").textContent="";
+ try{
+  if(atab==="users"){
+   const {users}=await api("admin_users");
+   body.innerHTML=`<div class="tw"><table class="tbl"><tr><th>ID</th><th>User</th><th>Phone</th><th>Joined</th><th>Last login</th><th>Votes</th><th>Left</th><th>Role</th><th>Actions</th></tr>`+
+    users.map(u=>`<tr><td>${u.id}</td><td>${esc(u.username)}</td><td>${esc(u.phone)}</td><td>${esc(u.created_at)}</td><td>${esc(u.last_login)}</td><td>${u.votes}</td><td>${u.remaining}</td><td>${u.is_admin?"Admin":"User"}</td><td>${u.id===user.id?"(you)":`<button class="btn sm" data-act="reset" data-id="${u.id}">Reset round</button> <button class="btn sm" data-act="role" data-id="${u.id}" data-v="${u.is_admin?0:1}">${u.is_admin?"Remove admin":"Make admin"}</button> <button class="btn sm danger" data-act="del" data-id="${u.id}" data-n="${esc(u.username)}">Delete</button>`}</td></tr>`).join("")+`</table></div>`;
+  }else if(atab==="votes"){
+   const {votes}=await api("admin_votes");
+   body.innerHTML=`<p class="sub">Latest 200 votes.</p><div class="tw"><table class="tbl"><tr><th>#</th><th>User</th><th>Picked</th><th>Over</th><th>Time</th></tr>`+
+    votes.map(v=>`<tr><td>${v.id}</td><td>${esc(v.username)}</td><td>${esc(v.winner)}</td><td>${esc(v.loser)}</td><td>${esc(v.created_at)}</td></tr>`).join("")+`</table></div>`;
+  }else if(atab==="celebs"){
+   const rows=[...celebs,{id:0,name:"",wiki:"",img:""}];
+   body.innerHTML=`<p class="sub">Image: leave empty to load from Wikipedia, or use a URL / images/name.jpg</p><div class="tw"><table class="tbl"><tr><th>ID</th><th>Name</th><th>Wikipedia title</th><th>Image</th><th></th></tr>`+
+    rows.map(c=>`<tr data-id="${c.id}"><td>${c.id||"new"}</td><td><input class="in" data-f="name" value="${esc(c.name)}" maxlength="60"></td><td><input class="in" data-f="wiki" value="${esc(c.wiki)}"></td><td><input class="in" data-f="img" value="${esc(c.img)}"></td><td><button class="btn sm" data-act="save">${c.id?"Save":"Add"}</button></td></tr>`).join("")+`</table></div>`;
+  }else if(atab==="theme"){
+   const {settings:s}=await api("settings");applyTheme(s);
+   const sel=(v,x)=>v===x?" danger":"";
+   body.innerHTML=`<p class="sub">Site theme</p><div class="bar" style="gap:8px;margin-bottom:18px"><button class="btn${sel(s.theme,"gta")}" data-act="theme" data-v="gta">GTA gradient</button><button class="btn${sel(s.theme,"classic")}" data-act="theme" data-v="classic">Blue &amp; maroon</button></div><p class="sub">Background</p><div class="bar" style="gap:8px;margin-bottom:18px"><button class="btn${sel(s.bg,"pattern")}" data-act="bg" data-v="pattern">Contour lines</button><button class="btn${sel(s.bg,"plain")}" data-act="bg" data-v="plain">Plain white</button></div><p class="sub">Font</p><div class="bar" style="gap:8px;margin-bottom:18px"><button class="btn${sel(s.font,"default")}" data-act="font" data-v="default">Default</button><button class="btn${sel(s.font,"gta")}" data-act="font" data-v="gta">Youtube font</button></div><p class="sub">Mode</p><div class="bar" style="gap:8px"><button class="btn${sel(s.mode,"light")}" data-act="mode" data-v="light">Light</button><button class="btn${sel(s.mode,"dark")}" data-act="mode" data-v="dark">Dark</button></div><p class="sub" style="margin-top:16px">Changes apply to all users after they reload the page.</p>`;
+  }else{
+   body.innerHTML=`<p class="sub">Resets every rating to 0 and deletes all votes and rounds for all users. Accounts are kept.</p><div class="bar"><button class="btn danger" data-act="resetall">Reset all statistics</button></div>`;
+  }
+ }catch(err){$("#adminMsg").textContent=err.message}
+}
+document.querySelectorAll("#admin .tabs button").forEach(b=>b.onclick=()=>{atab=b.dataset.a;renderAdmin()});
+$("#adminBody").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-act]");if(!b)return;
+ const act=b.dataset.act,id=+b.dataset.id;
+ try{
+  if(act==="reset"){if(!confirm("Reset this user's round?"))return;await api("admin_reset_user",{id})}
+  else if(act==="role"){await api("admin_set_admin",{id,is_admin:b.dataset.v==="1"})}
+  else if(act==="del"){if(!confirm('Delete user "'+b.dataset.n+'" and all their votes? Celebrity ratings are not recalculated.'))return;await api("admin_delete_user",{id})}
+  else if(act==="save"){
+   const tr=b.closest("tr"),f=k=>tr.querySelector("[data-f="+k+"]").value,cid=+tr.dataset.id;
+   await api("admin_save_celeb",{id:cid,name:f("name"),wiki:f("wiki"),img:f("img")});
+   delete imgs[cid];await refreshState();
+  }
+  else if(act==="theme"){await api("admin_set_settings",{...siteSettings,theme:b.dataset.v});applyTheme({...siteSettings,theme:b.dataset.v})}
+  else if(act==="bg"){await api("admin_set_settings",{...siteSettings,bg:b.dataset.v});applyTheme({...siteSettings,bg:b.dataset.v})}
+  else if(act==="font"){await api("admin_set_settings",{...siteSettings,font:b.dataset.v});applyTheme({...siteSettings,font:b.dataset.v})}
+  else if(act==="mode"){await api("admin_set_settings",{...siteSettings,mode:b.dataset.v});applyTheme({...siteSettings,mode:b.dataset.v})}
+  else if(act==="resetall"){if(!confirm("Reset ALL ratings, votes and rounds for every user? This cannot be undone."))return;await api("admin_reset_stats",{});await refreshState()}
+  renderAdmin();
+ }catch(err){if(err.status===401){sessionEnded();return}$("#adminMsg").textContent=err.message}
+});
+/* ---------- Routing ---------- */
+function go(p){
+ if(!["home","leaderboard","about","auth","admin"].includes(p))p="home";
+ if(p==="admin"&&!(user&&user.is_admin))p="home";
+ if(!user&&p!=="about")p="auth";
+ if(user&&p==="auth")p="home";
+ document.querySelectorAll(".page").forEach(e=>e.classList.toggle("on",e.id===p));
+ document.querySelectorAll("nav button[data-p]").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+ if(location.hash!=="#"+p)history.replaceState(null,"","#"+p);
+ if(p==="leaderboard")renderLB();
+ if(p==="admin")renderAdmin();
+}
+document.querySelectorAll("nav button[data-p]").forEach(b=>b.onclick=()=>{closeMenu();go(b.dataset.p)});
+document.querySelector("#userBtn").addEventListener("click",closeMenu,{capture:true});
+const menuBtn=document.querySelector("#menuBtn");
+function openMenu(){const n=document.querySelector("nav");n.classList.add("open");n.setAttribute("aria-hidden","false");document.querySelector("#menuBackdrop").classList.add("open");document.body.classList.add("menu-open");menuBtn.setAttribute("aria-expanded","true")}
+function closeMenu(){const n=document.querySelector("nav");n.classList.remove("open");n.setAttribute("aria-hidden","true");document.querySelector("#menuBackdrop").classList.remove("open");document.body.classList.remove("menu-open");if(menuBtn)menuBtn.setAttribute("aria-expanded","false")}
+if(menuBtn)menuBtn.onclick=(e)=>{e.stopPropagation();document.querySelector("nav").classList.contains("open")?closeMenu():openMenu()};
+if(window.matchMedia("(max-width:600px)").matches)closeMenu();
+document.addEventListener("click",(e)=>{const nav=document.querySelector("nav");if(nav.classList.contains("open")&&!nav.contains(e.target)&&e.target!==menuBtn)closeMenu()});
+addEventListener("keydown",(e)=>{if(e.key==="Escape")closeMenu()});
+addEventListener("hashchange",()=>go(location.hash.slice(1)));
+/* ---------- Init ---------- */
+(async()=>{
+ try{const c=await api("csrf");window.csrfToken=c.csrf}catch(e){}
+ try{applyTheme((await api("settings")).settings)}catch(e){}
+ try{apply(await api("state"))}catch(e){user=null}
+ updateNav();
+ if(user){renderArena();renderLB();loadImages()}
+ go(location.hash.slice(1)||"home");
+})();
+</script>
+</body>
+</html>

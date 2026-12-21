@@ -1,0 +1,17 @@
+# Freebuff metadata
+/.freebuff/
+
+# Database (kept outside web root, but ignore any local copy)
+/data/*.sqlite
+/data/*.sqlite-*
+*.sqlite
+*.sqlite-*
+
+# Logs and temp
+*.log
+zz_check.js
+mobile-*.png
+
+# OS
+.DS_Store
+Thumbs.db
